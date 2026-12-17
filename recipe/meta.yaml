@@ -195,7 +195,9 @@ outputs:
       home: https://developer.nvidia.com/cuquantum-sdk
       license: LicenseRef-cuQuantum-Software-License-Agreement
       license_url: https://docs.nvidia.com/cuda/cuquantum/latest/license.html
-      license_file: LICENSE
+      license_file:
+        - LICENSE
+        - cuQuantum_third_party_notices.txt
       summary: 'cuDensityMat: A High-Performance Library for composing analog quantum dynamics equation solvers'
       description: |
         NVIDIA cuDensityMat is a high-performance library for composing analog quantum dynamics equation solvers. 
@@ -270,7 +272,9 @@ outputs:
       home: https://developer.nvidia.com/cuquantum-sdk
       license: LicenseRef-cuQuantum-Software-License-Agreement
       license_url: https://docs.nvidia.com/cuda/cuquantum/latest/license.html
-      license_file: LICENSE
+      license_file:
+        - LICENSE
+        - cuQuantum_third_party_notices.txt
       summary: 'cuPauliProp: A high-performance library providing primitives for algorithms based on Pauli propagation'
       description: |
         NVIDIA cuPauliProp is a high-performance library providing primitives for algorithms based on Pauli propagation.
@@ -327,7 +331,9 @@ outputs:
       home: https://developer.nvidia.com/cuquantum-sdk
       license: LicenseRef-cuQuantum-Software-License-Agreement
       license_url: https://docs.nvidia.com/cuda/cuquantum/latest/license.html
-      license_file: LICENSE
+      license_file:
+        - LICENSE
+        - cuQuantum_third_party_notices.txt
       summary: 'cuStabilizer: A high-performance library for GPU-accelerated simulation of noisy Clifford quantum circuits'
       description: |
         NVIDIA cuStabilizer is a high-performance library for GPU-accelerated simulation of noisy Clifford quantum circuits.
@@ -416,7 +422,9 @@ outputs:
       home: https://developer.nvidia.com/cuquantum-sdk
       license: LicenseRef-cuQuantum-Software-License-Agreement
       license_url: https://docs.nvidia.com/cuda/cuquantum/latest/license.html
-      license_file: LICENSE
+      license_file:
+        - LICENSE
+        - cuQuantum_third_party_notices.txt
       summary: 'cuTensorNet: A High-Performance Library for Tensor Network Computations'
       description: |
         NVIDIA cuTensorNet is a high-performance library for tensor network computations.
@@ -478,7 +486,9 @@ outputs:
       home: https://developer.nvidia.com/cuquantum-sdk
       license: LicenseRef-cuQuantum-Software-License-Agreement
       license_url: https://docs.nvidia.com/cuda/cuquantum/latest/license.html
-      license_file: LICENSE
+      license_file:
+        - LICENSE
+        - cuQuantum_third_party_notices.txt
       summary: 'cuStateVec: A High-Performance Library for State Vector Quantum Simulators'
       description: |
         NVIDIA cuStateVec is a high-performance library dedicated to operations for building state vector quantum simulators.
