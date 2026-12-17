@@ -1,15 +1,15 @@
 {% set package = "cuquantum" %}
 # Make sure the component versions are consistent with the SDK version!
-{% set version = "26.11.0.4" %}
-{% set cudm_version = "0.7.1" %}
-{% set cusv_version = "1.15.1" %}
-{% set cutn_version = "2.15.0" %}
-{% set cupp_version = "0.5.1" %}
-{% set cust_version = "0.5.0" %}
-# Major versions used to spell out the run_exports upper bounds below.
-{% set cudm_major = cudm_version.split(".")[0] | int %}
+{% set version = "26.12.0.14" %}
+{% set cudm_version = "0.8.0" %}
+{% set cusv_version = "1.16.0" %}
+{% set cutn_version = "2.16.0" %}
+{% set cupp_version = "0.6.0" %}
+{% set cust_version = "0.6.0" %}
+# run_exports upper bounds spelled out below: next minor for the 0.x libraries, next major for cutensornet.
+{% set cudm_upper = "%s.%d" % (cudm_version.split(".")[0], (cudm_version.split(".")[1] | int) + 1) %}
 {% set cutn_major = cutn_version.split(".")[0] | int %}
-{% set cupp_major = cupp_version.split(".")[0] | int %}
+{% set cupp_upper = "%s.%d" % (cupp_version.split(".")[0], (cupp_version.split(".")[1] | int) + 1) %}
 
 {% set sdk_version = version.split(".") %}
 {% set sdk_year  = sdk_version[0] | int %}
@@ -65,15 +65,15 @@ package:
 
 source:
   - url: {{ devzone }}  # [((cuda_compiler_version or "").startswith("12") or (cuda_compiler_version or "").startswith("13")) and (linux64 or aarch64)]
-    sha256: adcbdc26e6407d799e484a0a6690bf6835737df41a9a8fd5e6d58dda970903a1  # [(cuda_compiler_version or "").startswith("12") and linux64]
-    sha256: ba3fad12993c9dc2725b41b10d9794885920e520c8486564ffe664423e1c7256  # [(cuda_compiler_version or "").startswith("13") and linux64]
-    sha256: c7bc76516898188bb1867669b50fee9cff674c6ec324551d14fec654665c4193  # [(cuda_compiler_version or "").startswith("12") and aarch64]
-    sha256: be1a540fd0870ea3bc7e8f69f6f35d0cf404c8ae4c6cc67211504ae2e930c0f6  # [(cuda_compiler_version or "").startswith("13") and aarch64]
+    sha256: 27ff8f13433744a28ce277fc3488a3f97dfec0687d9bdfdaa5500edf7818ab2f  # [(cuda_compiler_version or "").startswith("12") and linux64]
+    sha256: 8965877ee60d5338a14fd4182605887375a02b95be4e08fcbc99b24af852ad27  # [(cuda_compiler_version or "").startswith("13") and linux64]
+    sha256: edbf2d4362e2317c12bd94e224fca22b9622bb6d517261c16ac5f9e5667631fa  # [(cuda_compiler_version or "").startswith("12") and aarch64]
+    sha256: 6e889a3994722243f7c13b09d8b27ef53075fe93bd8ecb18231e8a94ae4a9c4b  # [(cuda_compiler_version or "").startswith("13") and aarch64]
 
   # The public GitHub tree is kept in its own folder: its BSD-3-Clause LICENSE would otherwise
   # overwrite the SDK EULA (also named LICENSE) that the library outputs ship as license_file.
   - url: {{ github }}  # [linux64 or aarch64]
-    sha256: a062ba0d3e101de5b8e352bcd46096b22d1eb0d0c2c4abcd777405416a8c0179  # [linux64 or aarch64]
+    sha256: 4a1ff6ebf74e27bf47c7a0c7fe35cf450533c7140d0e51589d537aa73b20b442  # [linux64 or aarch64]
     folder: github  # [linux64 or aarch64]
 
 build:
@@ -116,11 +116,11 @@ outputs:
       string: "{{ mpi_prefix }}_h{{ PKG_HASH }}_{{ mpi_build_num }}"
       script: "${RECIPE_DIR}/cudensitymat/cudm-install"
       run_exports:
-        # Equivalent to pin_subpackage("cudensitymat", max_pin="x") plus the MPI build
+        # Equivalent to pin_subpackage("cudensitymat", max_pin="x.x") plus the MPI build
         # string. Spelled out literally because conda-smithy (since #2659) treats
         # everything after pin_subpackage(...) as part of the package name and
         # then fails to match it against the recipe outputs.
-        - cudensitymat >={{ cudm_version }},<{{ cudm_major + 1 }}.0a0 {{ mpi_prefix }}_*
+        - cudensitymat >={{ cudm_version }},<{{ cudm_upper }}.0a0 {{ mpi_prefix }}_*
       ignore_run_exports_from:
         - {{ compiler("cuda") }}
         - libcublas
@@ -144,8 +144,8 @@ outputs:
         - {{ mpi }}  # [mpi != "nompi"]
         - cf-nvidia-tools 1  # [linux]
       host:
-        # cuTensorNet 2.14 (and therefore cuDensityMat) requires cuTENSOR 2.8.0 or above
-        - cutensor >=2.8,<3
+        # cuTensorNet 2.16 (and therefore cuDensityMat) requires cuTENSOR 2.9.0 or above
+        - cutensor >=2.9,<3
         - cuda-version {{ cuda_compiler_version }}
         - libcublas
         - libcusolver
@@ -195,7 +195,9 @@ outputs:
       home: https://developer.nvidia.com/cuquantum-sdk
       license: LicenseRef-cuQuantum-Software-License-Agreement
       license_url: https://docs.nvidia.com/cuda/cuquantum/latest/license.html
-      license_file: LICENSE
+      license_file:
+        - LICENSE
+        - cuQuantum_third_party_notices.txt
       summary: 'cuDensityMat: A High-Performance Library for composing analog quantum dynamics equation solvers'
       description: |
         NVIDIA cuDensityMat is a high-performance library for composing analog quantum dynamics equation solvers. 
@@ -217,7 +219,7 @@ outputs:
       script: "${RECIPE_DIR}/cupauliprop/cupp-install"
       run_exports:
         # Same reasoning as the cudensitymat run_exports above.
-        - cupauliprop >={{ cupp_version }},<{{ cupp_major + 1 }}.0a0 {{ mpi_prefix }}_*
+        - cupauliprop >={{ cupp_version }},<{{ cupp_upper }}.0a0 {{ mpi_prefix }}_*
       ignore_run_exports_from:
         - {{ compiler("cuda") }}
         # see the cudensitymat notes above
@@ -270,7 +272,9 @@ outputs:
       home: https://developer.nvidia.com/cuquantum-sdk
       license: LicenseRef-cuQuantum-Software-License-Agreement
       license_url: https://docs.nvidia.com/cuda/cuquantum/latest/license.html
-      license_file: LICENSE
+      license_file:
+        - LICENSE
+        - cuQuantum_third_party_notices.txt
       summary: 'cuPauliProp: A high-performance library providing primitives for algorithms based on Pauli propagation'
       description: |
         NVIDIA cuPauliProp is a high-performance library providing primitives for algorithms based on Pauli propagation.
@@ -291,7 +295,7 @@ outputs:
       string: "h{{ PKG_HASH }}_{{ build_num }}"
       script: "${RECIPE_DIR}/custabilizer/cust-install"
       run_exports:
-        - {{ pin_subpackage("custabilizer", max_pin="x") }}
+        - {{ pin_subpackage("custabilizer", max_pin="x.x") }}
       ignore_run_exports_from:
         - {{ compiler("cuda") }}
       post-link: post-link
@@ -327,7 +331,9 @@ outputs:
       home: https://developer.nvidia.com/cuquantum-sdk
       license: LicenseRef-cuQuantum-Software-License-Agreement
       license_url: https://docs.nvidia.com/cuda/cuquantum/latest/license.html
-      license_file: LICENSE
+      license_file:
+        - LICENSE
+        - cuQuantum_third_party_notices.txt
       summary: 'cuStabilizer: A high-performance library for GPU-accelerated simulation of noisy Clifford quantum circuits'
       description: |
         NVIDIA cuStabilizer is a high-performance library for GPU-accelerated simulation of noisy Clifford quantum circuits.
@@ -368,8 +374,8 @@ outputs:
         - {{ mpi }}  # [mpi != "nompi"]
         - cf-nvidia-tools 1  # [linux]
       host:
-        # cuTensorNet 2.14 requires cuTENSOR 2.8.0 or above (cuTENSORMp ships with cuTENSOR 2.8)
-        - cutensor >=2.8,<3
+        # cuTensorNet 2.16 requires cuTENSOR 2.9.0 or above (cuTENSORMp ships with cuTENSOR 2.9)
+        - cutensor >=2.9,<3
         - cuda-version {{ cuda_compiler_version }}
         - libcusolver
         - libcublas
@@ -380,15 +386,15 @@ outputs:
         - {{ pin_compatible("cutensor", max_pin="x") }}  # [mpi == "nompi"]
         # Distributed tensor decomposition (samples/cutensornet/approxTN/decompose_example_mpi_nccl.cu)
         # makes libcutensornet dlopen NCCL, cuSOLVERMp and cuTENSORMp at runtime; none of them are
-        # linked. The documented runtime windows are NCCL >=2.29,<3.0.0, cuSOLVERMp >=0.9.1,<0.10.0
-        # and cuTENSOR on the 2.8 minor line (cuTENSORMp is included with cuTENSOR 2.8.x).
+        # linked. The documented runtime windows are NCCL >=2.29,<3.0.0, cuSOLVERMp >=0.10.0,<0.11.0
+        # and cuTENSOR on the 2.9 minor line (cuTENSORMp is included with cuTENSOR 2.9.x).
         - {{ pin_compatible("cutensor", max_pin="x.x") }}  # [mpi != "nompi"]
         - libcublas
         - libcusolver
         - mpi 1.0.* {{ mpi }}  # [mpi != "nompi"]
         - {{ mpi }}  # [mpi != "nompi"]
         - nccl >=2.29,<3.0a0  # [mpi != "nompi"]
-        - libcusolvermp0 >=0.9.1,<0.10.0a0  # [mpi != "nompi"]
+        - libcusolvermp0 >=0.10.0,<0.11.0a0  # [mpi != "nompi"]
       run_constrained:
         # if users also want to install mpi, we need to ensure the nompi version is not
         # picked by the solver, we do so by creating a conflict
@@ -416,7 +422,9 @@ outputs:
       home: https://developer.nvidia.com/cuquantum-sdk
       license: LicenseRef-cuQuantum-Software-License-Agreement
       license_url: https://docs.nvidia.com/cuda/cuquantum/latest/license.html
-      license_file: LICENSE
+      license_file:
+        - LICENSE
+        - cuQuantum_third_party_notices.txt
       summary: 'cuTensorNet: A High-Performance Library for Tensor Network Computations'
       description: |
         NVIDIA cuTensorNet is a high-performance library for tensor network computations.
@@ -478,7 +486,9 @@ outputs:
       home: https://developer.nvidia.com/cuquantum-sdk
       license: LicenseRef-cuQuantum-Software-License-Agreement
       license_url: https://docs.nvidia.com/cuda/cuquantum/latest/license.html
-      license_file: LICENSE
+      license_file:
+        - LICENSE
+        - cuQuantum_third_party_notices.txt
       summary: 'cuStateVec: A High-Performance Library for State Vector Quantum Simulators'
       description: |
         NVIDIA cuStateVec is a high-performance library dedicated to operations for building state vector quantum simulators.
@@ -497,7 +507,7 @@ outputs:
     version: {{ ".".join(sdk_version[:3]) }}
     build:
       number: {{ build_num }}
-      skip: true  # [py<311 or py>313]
+      skip: true  # [py<312 or py>314]
       # build cuQuantum Python package is CUDA agnostic, serving both CUDA 13/12
       # only build in the CUDA 12 pipeline
       # (note: this still uses cuda_compiler_version to calculate hash)
@@ -515,22 +525,22 @@ outputs:
         - {{ compiler('cuda') }}
         - cross-python_{{ target_platform }}  # [build_platform != target_platform]
         - python                              # [build_platform != target_platform]
-        - cython >=3.0.4,!=3.1.0,!=3.1.1      # [build_platform != target_platform]
+        - cython >=3.1.3                      # [build_platform != target_platform]
       host:
         - python
         - pip
-        - cython >=3.0.4,!=3.1.0,!=3.1.1
+        - cython >=3.1.3  # upstream needs >=3.1.3 on Python 3.14; that floor also satisfies its pin for older Pythons
         - packaging
         - setuptools >=77.0.3
       run:
         # Keep these in sync with install_requires in python/setup.py of the matching release.
         - python
-        - numpy >=1.21,<3.0
+        - numpy >=1.25,<3.0
         # upstream: cupy-cuda12x >=13.0 and cupy-cuda13x >=13.6.0; conda-forge has no CUDA 13
         # cupy build below 13.6.0, so the CUDA 12 floor covers both
         - cupy >=13.0
-        - nvmath-python >=1.0.0,<2.0.0
-        - cuda-pathfinder >=1.6.0,<2
+        - nvmath-python >=1.1.0,<2.0.0
+        - cuda-pathfinder >=1.8.4,<2
         # upstream: >=12.9.4,<13.0.0 for CUDA 12 and >=13.0.3,<14.0.0 for CUDA 13
         - cuda-bindings >=12.9.4,<13.0a0|>=13.0.3,<14.0a0
         - {{ pin_subpackage('custatevec', max_pin='x') }}
@@ -569,7 +579,9 @@ about:
   home: https://developer.nvidia.com/cuquantum-sdk
   license: LicenseRef-cuQuantum-Software-License-Agreement
   license_url: https://docs.nvidia.com/cuda/cuquantum/latest/license.html
-  license_file: LICENSE
+  license_file:
+    - LICENSE
+    - cuQuantum_third_party_notices.txt
   summary: 'cuQuantum SDK: A High-Performance Library for Accelerating Quantum Computing Simulations'
   description: |
     NVIDIA cuQuantum SDK is a set of high-performance libraries and tools for accelerating
